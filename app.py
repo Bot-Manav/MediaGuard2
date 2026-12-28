@@ -2,12 +2,14 @@
 Streamlit app for MediaGuard.
 """
 
+import logging
 import os
-import traceback
 from typing import Optional
 
 import streamlit as st
 from modules.ai_analysis import AIAnalysisEngine
+
+logger = logging.getLogger(__name__)
 
 
 def _env_status():
@@ -58,7 +60,7 @@ def main():
                 )
 
             if result.get("analysis_failed"):
-                st.error(result.get("error"))
+                st.error(result.get("error") or "Analysis failed. Please try again.")
                 return
 
             st.subheader("Summary")
@@ -68,14 +70,14 @@ def main():
             if result.get("image"):
                 st.subheader("Image Analysis")
                 if result["image"]["analysis_failed"]:
-                    st.error(result["image"]["error"])
+                    st.error(result["image"].get("error") or "Image analysis failed.")
                 else:
                     st.json(result["image"]["categories"])
 
             if result.get("text"):
                 st.subheader("Text Analysis")
                 if result["text"]["analysis_failed"]:
-                    st.error(result["text"]["error"])
+                    st.error(result["text"].get("error") or "Text analysis failed.")
                 else:
                     st.json(result["text"]["categories"])
 
@@ -83,8 +85,8 @@ def main():
             st.json(result)
 
         except Exception:
-            st.error("Unexpected error")
-            st.text(traceback.format_exc())
+            logger.exception("Unexpected error during content safety analysis")
+            st.error("An unexpected error occurred while running the analysis.")
 
 
 if __name__ == "__main__":

@@ -78,9 +78,9 @@ class AIAnalysisEngine:
             result["risk_percentage"] = round(max_risk * 100, 2)
             result["classification"] = self._classify(max_risk)
 
-        except Exception as e:
+        except Exception:
             logger.exception("Fatal analysis error")
-            return self._fail_global(str(e))
+            return self._fail_global("Analysis failed due to an internal error.")
 
         return result
 
@@ -102,8 +102,9 @@ class AIAnalysisEngine:
                     image_bytes = f.read()
             else:
                 return self._fail("Unsupported image input type")
-        except Exception as e:
-            return self._fail(f"Failed to read image: {e}")
+        except Exception:
+            logger.exception("Failed to read image input")
+            return self._fail("Failed to read image input.")
 
         if not image_bytes:
             return self._fail("Empty image provided")
@@ -127,8 +128,9 @@ class AIAnalysisEngine:
             resp = requests.post(url, headers=headers, json=payload, timeout=30)
             resp.raise_for_status()
             return self._parse_content_safety(resp.json())
-        except requests.RequestException as e:
-            return self._fail(f"Content Safety image request failed: {e}")
+        except requests.RequestException:
+            logger.exception("Content Safety image request failed")
+            return self._fail("Content Safety image request failed.")
         except ValueError:
             return self._fail("Invalid JSON response from image moderation")
 
@@ -156,8 +158,9 @@ class AIAnalysisEngine:
             resp = requests.post(url, headers=headers, json=payload, timeout=30)
             resp.raise_for_status()
             return self._parse_content_safety(resp.json())
-        except requests.RequestException as e:
-            return self._fail(f"Content Safety text request failed: {e}")
+        except requests.RequestException:
+            logger.exception("Content Safety text request failed")
+            return self._fail("Content Safety text request failed.")
         except ValueError:
             return self._fail("Invalid JSON response from text moderation")
 
